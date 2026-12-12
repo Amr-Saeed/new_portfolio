@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #050505;
+  --color-fg: #f2f2ee;
+  --color-dim: #8d8d89;
+  --color-line: #ffffff26;
+  --color-hot: #f1e04a;
+  --font-display: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+:root { color-scheme: dark; }
+body { background: var(--color-bg); color: var(--color-fg); font: 15px/1.6 var(--font-display); overflow-x: hidden; }
+a:focus-visible, button:focus-visible { outline: 1px solid var(--color-hot); outline-offset: 3px; }
+::selection { background: var(--color-fg); color: var(--color-bg); }
+.label { font: 400 10px/1.5 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-dim); }
+a.label:hover, button.label:hover { color: var(--color-fg); }
+.font-serif-display { font-family: "Instrument Serif", Georgia, serif; }
+
+/* heavy headline type with a faint colour split and glow */
+.display {
+  font-family: "Archivo Black", var(--font-display), sans-serif;
+  text-transform: uppercase; line-height: 0.92; letter-spacing: -0.04em; color: #f6f6f3;
+  text-shadow: 0 0 22px rgba(255, 255, 255, 0.28), 1.5px 0 rgba(255, 60, 120, 0.35), -1.5px 0 rgba(60, 200, 255, 0.35);
+}
+.display .line { display: block; width: fit-content; max-width: 100%; transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* ring cursor */
+.ring {
+  position: fixed; left: 0; top: 0; z-index: 70; width: 26px; height: 26px; margin: -13px 0 0 -13px;
+  border: 1px solid rgba(255, 255, 255, 0.75); border-radius: 50%; pointer-events: none; mix-blend-mode: difference;
+  transition: width 0.2s, height 0.2s, margin 0.2s, background 0.2s;
+}
+.ring[data-big] { width: 56px; height: 56px; margin: -28px 0 0 -28px; background: rgba(255, 255, 255, 0.2); }
+@media (pointer: coarse) { .ring { display: none; } }
+
+/* work list: hovering one title blurs the others */
+.work-list:has(a:hover) a:not(:hover) { filter: blur(7px); opacity: 0.3; }
+.work-list a { transition: filter 0.3s, opacity 0.3s; }
+
+/* film grain */
+.grain {
+  position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: 0.08;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 0.9s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -4%); }
+  60% { transform: translate(-4%, -2%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .grain { animation: none; } .display .line { transition: none; } }
+
+/* work list: a fixed stage, the list follows the page scroll with a lag and bends toward the edges */
+.stage { position: fixed; inset: 0; overflow: hidden; z-index: 10; padding-inline: 20px; }
+.wlist { position: absolute; left: 0; right: 0; top: 0; list-style: none; margin: 0; padding: 34vh 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10vh; will-change: transform; }
+.wlist li { width: 100%; will-change: transform, filter; }
+.wlist a { display: block; width: fit-content; margin: 0 auto; font-size: clamp(40px, 9.4vw, 150px); transition: filter 0.3s, opacity 0.3s; }
+.wlist:has(a:hover) a:not(:hover) { filter: blur(7px); opacity: 0.3; }
+
+/* boxed buttons and chips fill from the left on hover */
+.fill { position: relative; overflow: hidden; isolation: isolate; transition: color 0.2s; }
+.fill::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-fg); transform: scaleX(0); transform-origin: left; transition: transform 0.38s cubic-bezier(0.7, 0, 0.2, 1); }
+.fill:hover::before, .fill:focus-visible::before { transform: scaleX(1); }
+.fill:hover, .fill:focus-visible { color: var(--color-bg); }
+.fill:hover .dim, .fill:focus-visible .dim { color: #000000a0; }
+.fill .arr { font-style: normal; transition: transform 0.3s; }
+.fill:hover .arr { transform: translate(4px, -4px); }
+.dim { color: var(--color-dim); }
+
+/* nav underline sweep */
+.navlink { position: relative; }
+.navlink::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: var(--color-fg); transform: scaleX(0); transform-origin: left; transition: transform 0.35s cubic-bezier(0.7, 0, 0.2, 1); }
+.navlink:hover::after, .navlink[aria-current]::after { transform: scaleX(1); }
+
+/* page change: old page collapses into a column of noise, new page opens out */
+main.leaving > * { transition: transform 0.46s cubic-bezier(0.7, 0, 0.3, 1), opacity 0.46s; transform: scaleX(0.06); opacity: 0; }
+main.entering > * { animation: enter 0.65s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes enter { from { transform: scaleX(0.06); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { main.entering > * { animation: none; } }
